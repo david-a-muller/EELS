@@ -1,0 +1,31 @@
+# EELS Browser
+
+Analysis of electron energy-loss spectra and spectrum images in a web browser. Everything is in one `index.html`: open it in any modern browser, or host it on GitHub Pages. Data are processed locally and never uploaded. Three simulated datasets are built in for teaching.
+
+## What it does
+
+- **Data**: energy calibration, edge identification, spike removal, energy alignment (zero-loss peak or cross-correlation, including shifts measured on the low-loss half of dual EELS), cropping and binning.
+- **Denoise**: PCA and weighted PCA (Keenan and Kotula scaling for Poisson noise). The number of components is suggested from the random-matrix (Marchenko-Pastur) noise limit for weighted PCA, and from the knee of the scree plot for unweighted PCA. A check compares the recorded and denoised spectra of regions A and B and warns when real signal is being lost. The heavy matrix step runs in a small WebAssembly kernel (source in `gram.c`, embedded in the page) shared across processor cores, with a plain JavaScript fallback. It works in single precision, and repeats the sum in double when the variances span more than about seven decades, as with a strong zero-loss peak.
+- **Background**: linear, exponential, power law and LCPL (linear combination of power laws), each with local background averaging (LBA). LCPL uses the 20th and 80th percentile exponents of the map by default. Fits are log-linear, as in CSILAB, or Poisson maximum likelihood.
+- **Peak fit**: weighted non-linear least squares on background-subtracted spectra, with Gaussian, Lorentzian, pseudo-Voigt, edge-step, constant and reference-spectrum components. Parameters can be free, fixed or tied. Fit a region, then every pixel, to map areas, centres, widths and ratios.
+- **MCR**: alternating least squares with non-negativity, started from the purest pixels, varimax-rotated PCA, or reference spectra.
+- **Figures**: Arial, 18 point by default. PNG (300 dpi), PDF and SVG with editable text, and CSV. PDFs name Arial without embedding it.
+- **Saving data**: the spectrum image as processed, or background subtracted for any edge, as DM4, DM3, HyperSpy `.hspy`, Berkeley `.emd`, NeXus, Nion `.ndata1`, TIFF stack, TIA `.ser`, Ripple, PantaRhei `.prz` or NumPy `.npz`, all with calibration. Region A's average spectrum saves as `.msa` or `.csv`. Velox `.emd` files can be read but not written. All settings save as JSON.
+
+## File formats
+
+DM3, DM4, Velox `.emd` with EELS from an Iliad spectrometer, HyperSpy `.hspy`, Berkeley `.emd`, NeXus and other HDF5, TIA `.ser`, EMSA `.msa`, Ripple `.rpl` + `.raw`, Nion `.ndata1`, PantaRhei `.prz`, NumPy `.npy`/`.npz`, uncompressed TIFF stacks, CSV or text, and raw binary. Strips that Velox recorded over the same energy range are added together. Ranges that touch or overlap are joined into one spectrum image, scaled by exposure. Ranges with a gap between them stay separate signals, and "Plot every energy range on one axis" shows them together in counts per ms. Energy calibration and alignment apply to every simultaneously recorded range by default, so drift measured on the zero-loss peak also corrects the core-loss ranges. If an HDF5 file is read wrongly, "Make a file report" on the Data tab describes its layout as text.
+
+For Velox files the app loads every simultaneously recorded energy range and applies the stored calibration: energy offset and dispersion, detector intensity offset and scale, and pixel size. Beam energy, angles and exposure are shown and saved with the settings. Velox images and EDS data are not read.
+
+HDF5 files need an internet connection, because the reader (h5wasm) is loaded from a CDN.
+
+## Checks
+
+Tested against independent references: backgrounds against a NumPy port of `fitBG.m`; PCA against HyperSpy; peak fits and their standard errors against `scipy.optimize.least_squares`; spike removal against SciPy; file readers against RosettaSciIO on its own test files, including a Velox EELS file.
+
+## Credits and licence
+
+Developed by David A. Muller and Claude. Background fitting, LBA, LCPL, spike removal and alignment are ported from [CSILAB](https://github.com/muller-group-cornell/CSILAB) (Elliot Padgett, Megan Holtz, Paul Cueva, Julia Mundy, Huolin Xin, Peter Ercius, David Muller). File formats follow [RosettaSciIO](https://github.com/hyperspy/rosettasciio), PCA weighting follows [HyperSpy](https://github.com/hyperspy/hyperspy), and edge energies come from [eXSpy](https://github.com/hyperspy/exspy).
+
+These projects are all licensed under the GNU GPL v3, so this app should be released under GPL v3 or later too.
