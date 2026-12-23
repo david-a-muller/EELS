@@ -2,6 +2,8 @@
 
 Analysis of electron energy-loss spectra and spectrum images in a web browser. Everything is in one `index.html`: open it in any modern browser, or host it on GitHub Pages. Data are processed locally and never uploaded. Three simulated datasets are built in for teaching.
 
+**Live version: [https://david-a-muller.github.io/EELS/](https://david-a-muller.github.io/EELS/)**. Or download `index.html` and open it in any modern browser.
+
 ## What it does
 
 - **Data**: energy calibration, edge identification, spike removal, energy alignment (zero-loss peak or cross-correlation, including shifts measured on the low-loss half of dual EELS), cropping and binning.
