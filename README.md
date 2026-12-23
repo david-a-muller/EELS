@@ -2,11 +2,9 @@
 
 Analysis of electron energy-loss spectra and spectrum images in a web browser. Everything is in one `index.html`: open it in any modern browser, or host it on GitHub Pages. Data are processed locally and never uploaded. Three simulated datasets are built in for teaching.
 
-**Live version: [https://david-a-muller.github.io/EELS/](https://david-a-muller.github.io/EELS/)**. Or download `index.html` and open it in any modern browser.
-
 ## What it does
 
-- **Data**: energy calibration, edge identification, spike removal, energy alignment (zero-loss peak or cross-correlation, including shifts measured on the low-loss half of dual EELS), cropping and binning.
+- **Data**: energy calibration from one known peak or channel and a dispersion, or from two known peaks clicked in the spectrum; edge identification, spike removal, energy alignment (zero-loss peak or cross-correlation, including shifts measured on the low-loss half of dual EELS), cropping and binning.
 - **Denoise**: PCA and weighted PCA (Keenan and Kotula scaling for Poisson noise). The number of components is suggested from the random-matrix (Marchenko-Pastur) noise limit for weighted PCA, and from the knee of the scree plot for unweighted PCA. A check compares the recorded and denoised spectra of regions A and B and warns when real signal is being lost. The heavy matrix step runs in a small WebAssembly kernel (source in `gram.c`, embedded in the page) shared across processor cores, with a plain JavaScript fallback. It works in single precision, and repeats the sum in double when the variances span more than about seven decades, as with a strong zero-loss peak.
 - **Background**: linear, exponential, power law and LCPL (linear combination of power laws), each with local background averaging (LBA). LCPL uses the 20th and 80th percentile exponents of the map by default. Fits are log-linear, as in CSILAB, or Poisson maximum likelihood.
 - **Peak fit**: weighted non-linear least squares on background-subtracted spectra, with Gaussian, Lorentzian, pseudo-Voigt, edge-step, constant and reference-spectrum components. Parameters can be free, fixed or tied. Fit a region, then every pixel, to map areas, centres, widths and ratios.
