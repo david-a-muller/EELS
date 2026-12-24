@@ -1,5 +1,7 @@
 # EELS Browser
 
+**Use it online: <https://david-a-muller.github.io/EELS/>**
+
 Analysis of electron energy-loss spectra and spectrum images in a web browser. Everything is in one `index.html`: open it in any modern browser, or host it on GitHub Pages. Data are processed locally and never uploaded. Three simulated datasets are built in for teaching.
 
 ## What it does
